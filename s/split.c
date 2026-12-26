@@ -45,6 +45,8 @@
 #endif
 
 #include "def.h"
+#define UNI_NO_CURSES
+#include "uni.h"
 
 bool splits_flag;
 split_char split_reminder_c;
@@ -798,7 +800,7 @@ static swrite_char write_escaped(void*buf,row_dword size){
 			if ((c == '\\') || (c == last_escape_char)) {
 				// write pending data
 				if (i > start) {
-					if (write(split_out_file, (char*)buf + start, i - start) != (ssize_t)(i - start))
+					if (uni_write(split_out_file, (char*)buf + start, i - start) != (ssize_t)(i - start))
 						return swrite_bad;
 				}
 				// choose which buffer to use
@@ -812,7 +814,7 @@ static swrite_char write_escaped(void*buf,row_dword size){
 		}
 		// write remaining tail
 		if (start < size) {
-			if (write(split_out_file, (char*)buf + start, size - start) != (ssize_t)(size - start))
+			if (uni_write(split_out_file, (char*)buf + start, size - start) != (ssize_t)(size - start))
 				return swrite_bad;
 		}
 		return swrite_ok;
@@ -914,21 +916,21 @@ static bool split_write_dboard(char*file){
 	return true;
 }
 //true if ok
-static bool split_write_split(char*file,size_t start,size_t end,row_dword size,bool*majorerror){
+static bool split_write_split_base(char*file,char*path_name,size_t start,size_t end,row_dword size,bool*majorerror){
 	if(split_reminder_c==split_yes_mix){
 		if(split_out_formatfile!=-1){
 			row_dword sz=strlen(file)+1;
-			if((ssize_t)write(split_out_formatfile,file,sz)!=sz){
+			if((ssize_t)uni_write(split_out_formatfile,file,sz)!=sz){
 				*majorerror=true;return false;
 			}
 		}
 		if(split_out_dboardfile!=-1){
-			if(!split_write_dboard(file)){
+			if(!split_write_dboard(path_name)){
 				*majorerror=true;return false;
 			}
 		}
 	}
-	char*path=resolve_path_with_prefix(file);
+	char*path=resolve_path_with_prefix(path_name);
 	int f=path?open_or_new(path):-1;
 	if(dir_prefix&&path)free(path);
 	if(f!=-1){
@@ -944,9 +946,16 @@ static bool split_write_split(char*file,size_t start,size_t end,row_dword size,b
 	}
 	clue=start;*majorerror=false;return false;
 }
+static bool split_write_split(char*file,size_t start,size_t end,row_dword size,bool*majorerror){
+	char*path_name=uni_decode_new(file);//the name is from the text
+	if(path_name==nullptr){*majorerror=true;return false;}
+	bool b=split_write_split_base(file,path_name,start,end,size,majorerror);
+	free(path_name);
+	return b;
+}
 static bool split_write_orig(int orig_file,char*cursor,unsigned int size,bool*majorerror){
 	if(write(orig_file,sdelimiter,sdelimiter_size)==sdelimiter_size)
-		if((ssize_t)write(orig_file,cursor,size)==size)   //ssize_t windows warning
+		if((ssize_t)uni_write(orig_file,cursor,size)==size)   //ssize_t windows warning
 			if(write(orig_file,sdelimiter,sdelimiter_size)==sdelimiter_size)
 				return true;
 	*majorerror=true;return false;

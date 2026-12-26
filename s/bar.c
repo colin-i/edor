@@ -55,6 +55,7 @@
 #endif
 
 #include"base.h"
+#include "uni.h"
 
 char inputf[max_path_0];
 bar_byte cursorf;
@@ -156,7 +157,7 @@ static command_char wrt_simple_split(int f){
 }
 
 static swrite_char awrite(int f,void*buf,row_dword size){
-	if((ssize_t)write(f,buf,size)==size)return swrite_ok; //(ssize_t) only for windows to not be int and warning, on linux is ssize_t
+	if(uni_write(f,buf,size)==(ssize_t)size)return swrite_ok; //(ssize_t) only for windows to not be int and warning, on linux is ssize_t
 	return swrite_bad;
 }
 swrite_char wwrite(int f,char*buf,row_dword size,swrite_char(*fn)(int,void*,row_dword)){
@@ -342,6 +343,7 @@ command_char saving(){
 }
 static void inputpath(){
 	//this comes for save(not having file) and save as(ok or overwrite)
+	uni_decode_inplace(input0,max_path_0);
 	textfile=input0;
 
 	restore_rebase();
@@ -427,6 +429,7 @@ static bar_byte del(bar_byte x,char*input,bar_byte cursor,int dif){
 static bool charcompare(char a,char b){
 	if(a!=b){
 		if(insensitive/*true*/){
+			if(uni_casecmp(a,b))return true;
 			if((a<='Z')&&(b>='a')){
 				if((a+AZ_to_az)==b)return true;
 			}else if((b<='Z')&&(a>='a')){

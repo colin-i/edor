@@ -31,6 +31,7 @@
 #endif
 
 #include "base.h"
+#include "uni.h"
 
 char*tit_delims;// iso forbids
 char*tit_delims_new;
@@ -155,7 +156,7 @@ bool titles(WINDOW*w){
 					row*rw2=&rows[y];
 					if(rw2->sz>sz){//only if +b
 						if(memcmp(data,rw2->data,sz)==0){
-							if(rw2->data[sz]==b){
+							if((unsigned char)rw2->data[sz]==b){//b is not sign extended
 								ytext=y;
 								wmove(w,centeringy(w),c);
 								position_core(yvals[y],sz);

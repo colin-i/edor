@@ -1,7 +1,7 @@
 AUTOMAKE_OPTIONS = subdir-objects
 
 bin_PROGRAMS = edor
-edor_SOURCES = main.c bar.c sep.c tw.c tit.c split.c
+edor_SOURCES = main.c bar.c sep.c tw.c tit.c split.c uni.c
 
 edor_LDFLAGS = -Wl,--export-dynamic
 #same as -rdynamic, maybe was about some undefined symbols between edor_SOURCES

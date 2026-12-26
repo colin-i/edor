@@ -21,6 +21,7 @@
 #endif
 
 #include "base.h"
+#include "uni.h"
 
 typedef struct{
 	size_t ytext;

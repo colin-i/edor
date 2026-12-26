@@ -35,7 +35,7 @@ typedef struct{
 	char**buf;
 	bool sizedonly;
 }extdata;
-#define is_word_char(a) ('0'<=a&&(a<='9'||('A'<=a&&(a<='Z'||(a=='_'||('a'<=a&&a<='z'))))))
+#define is_word_char(a) (uni_code(a)||'0'<=a&&(a<='9'||('A'<=a&&(a<='Z'||(a=='_'||('a'<=a&&a<='z'))))))
 #define max_path 0xff
 #define max_path_0 max_path+1
 #define maxshort 6

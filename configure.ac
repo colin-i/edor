@@ -44,7 +44,7 @@ AC_CHECK_HEADERS(dirent.h fcntl.h stdlib.h time.h unistd.h)
 AC_CHECK_HEADERS(curses.h, [
 		AC_SUBST(CSS, "")
 		AC_SEARCH_LIBS([nc_getmouse],[pdcurses],[AC_DEFINE(OTHER_CURSES,1,[is pdcurses])],[
-			AC_SEARCH_LIBS([getmouse],[ncurses])
+			AC_SEARCH_LIBS([getmouse],[ncursesw ncurses])
 		])
 	], [
 		AC_SUBST(CSS, "-Wno-padded")

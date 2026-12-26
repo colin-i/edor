@@ -139,6 +139,7 @@ static void __attribute__((noreturn)) signalHandler(int sig,siginfo_t *info,void
 #endif
 
 #include"base.h"
+#include "uni.h"
 #include "main.h"
 
 #define no_clue (size_t)-1
@@ -253,7 +254,7 @@ static bool save_and_exit=false;
 # define SIZE_MAX ((size_t)-1)
 #endif
 
-bool no_char(char z){return z<32||z>=127;}
+bool no_char(char z){return (z<32||z>=127)&&!uni_code(z);}
 static size_t tab_grow(WINDOW*w,char*a,size_t sz,int*ptr){
 	int c=0;int cr=0;
 	int max=getmaxx(w);
@@ -2538,7 +2539,7 @@ static bool loopin(WINDOW*w){
 static normalize_char normalize(char**c,size_t*size,size_t*r,size_t*normalize_clue_pointer){
 	normalize_char ok=normalize_err;
 	char*text_w=c[0];
-	size_t sz=size[0];
+	size_t sz=uni_encode(text_w,size[0]);
 	char*norm=(char*)malloc(2*sz+1); //+1, there are many curses addstr
 	if(norm){//!=nullptr
 		size_t j=0;ok=normalize_ok;
@@ -2573,6 +2574,7 @@ static normalize_char normalize(char**c,size_t*size,size_t*r,size_t*normalize_cl
 //same as normalize
 static normalize_char normalize_split(char**c,size_t*s,size_t*r,char*argfile){
 	if(argfile==nullptr||split_grab(c,s,argfile)/*true*/){//if at normalize will work also in open cutbufs but will error at explodes there(save cutbuf with explodes)
+		uni_detect(*c,*s);
 		return normalize(c,s,r,&normalize_clue);
 	}
 	return normalize_err;
@@ -2904,7 +2906,7 @@ static void writefilebuf(char*cutbuf_file){
 						if(cursorf!=0)if(write(f,inputf,cursorf)!=cursorf)goto writefilebuf_done;
 						#pragma GCC diagnostic push
 						#pragma GCC diagnostic ignored "-Wunused-result"
-						write(f,cutbuf,cutbuf_sz);
+						uni_write(f,cutbuf,cutbuf_sz);
 						#pragma GCC diagnostic pop
 						writefilebuf_done:
 						close(f);
@@ -3434,6 +3436,7 @@ int main(int argc,char**argv){
 	main_loop:
 	//while(reload/*!=0*/){
 	reload--;
+	uni_init();
 	inits();
 	action(argc,argv);
 	if(!reload)return user_return;
