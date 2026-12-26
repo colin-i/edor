@@ -1,6 +1,6 @@
 
 Name: edor
-Version: 1.100
+Version: 1.101
 Release: 0%{?dist}
 License: GPLv3
 Summary: Console user interface text editor
@@ -34,6 +34,10 @@ make
 
 #-- CHANGELOG -----------------------------------------------------------------#
 %changelog
+* Sat Dec 26 2026 costin <costin.botescu@gmail.com> 1.101-0
+- romanian diacritics (costin.botescu@gmail.com)
+- "up" (costin.botescu@gmail.com)
+
 * Mon Nov 23 2026 costin <costin.botescu@gmail.com> 1.100-0
 - --save-exit on consoleless (costin.botescu@gmail.com)
 
