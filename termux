@@ -3,6 +3,6 @@ if [ ! -e ./configure ]; then
 	autoreconf -i
 fi && \
 if [ ! -e ./Makefile ]; then
-	./configure --prefix=$PREFIX _KEY_BACKSPACE=0x7f
+	./configure --prefix=$PREFIX _KEY_BACKSPACE=0x7f --disable-cpp
 fi && \
 make install
