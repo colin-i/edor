@@ -823,11 +823,11 @@ static swrite_char write_escaped(void*buf,row_dword size){
 }
 
 swrite_char swrite(int f,void*buf,row_dword size){
-	if((ssize_t)write(f,buf,size)==size){  //ssize_t windows warning
+	if((ssize_t)uni_write(f,buf,size)==size){  //ssize_t windows warning
 		if(split_reminder_c==split_yes_mix){
 			swrite_char c=write_escaped(buf,size);
 			if(c==swrite_not){
-				if((ssize_t)write(split_out_file,buf,size)==size){  //ssize_t windows warning
+				if((ssize_t)uni_write(split_out_file,buf,size)==size){  //ssize_t windows warning
 					return swrite_ok;
 				}
 				return swrite_bad;
