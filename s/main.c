@@ -248,6 +248,7 @@ static char* converted_open;
 
 static int user_return=EXIT_SUCCESS;
 static char reload=1;
+static size_t reload_y;static row_dword reload_x;
 static bool save_and_exit=false;
 
 #ifndef SIZE_MAX
@@ -2383,8 +2384,11 @@ static bool loopin(WINDOW*w){
 			}else if(z==key_quit){
 				bool q;bool not_q=quit_from_key(w,&q);
 				if(!not_q/*false*/){
+					if(q/*true*/)return true;//resize at the question, not a reload
+					int r=getcury(w);
+					fixed_yx(&reload_y,&reload_x,r,getcurx(w));
 					reload=2;
-					return q;
+					return false;
 				}
 			}else if(z==key_ocomp){if(pref_change(w,&ocode_extension,&ocode_extension_new,false,key_ocomp,0)/*true*/)return true;}
 			else if(z==key_actswf){if(pref_change(w,&esdelimiter,&esdelimiter_new,true,key_actswf,0)/*true*/)return true;}            //don't allow no size delimiters
@@ -2991,7 +2995,14 @@ static void proced(char*cutbuf_file,WINDOW*w1){
 						wmove(w,cy,cx);
 
 						position_reset();
-						position(cy,cx);
+						if(reload!=0){
+							reload=0;//once, not again at resize
+							//the file can be shorter now (quit without save, or changed outside)
+							ytext=reload_y<rows_tot?reload_y:rows_tot-1;
+							row_dword sz=rows[ytext].sz;
+							xtext=reload_x<sz?reload_x:sz;
+							centering_simple(w)
+						}else{position(cy,cx);}
 						loops=loopin(w);
 						if(loops/*true*/){//is already resized and the cursor fits in the screen, not in the new size
 							cy=getcury(w);
@@ -3305,7 +3316,6 @@ static void action_go(int argc,char**argv,char*cutbuf_file){
 				if(reload!=0){
 					erase();//old position text (e.g. 60,1) is still on the terminal, curses thinks it is blank
 					texter_macro("Reloaded");
-					reload=0;
 				}
 
 				if(cutbuf_file[0]!='\0')getfilebuf(cutbuf_file);//this is here,not after cutbuf_file path is set,but after line termination is final
